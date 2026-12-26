@@ -213,4 +213,4 @@ OUT_DIR=/path/to/launcher-build ./build_launcher.sh
 The launcher checks the factory files Biscuit's own `AFE.cfg` "ASR" pipeline loads (its filter bank, the FBFV2 beam
 sets and `vad_lite.tflite`); Crown's list names files Biscuit's firmware does not have.
 
-The Echo (2nd generation) `radar` has the same converters, seven microphones and two loopback channels (TECHO5's `device_dot.go`), so this helper may serve it with radar's own factory files and hashes. Untested.
+The Echo (2nd generation) `radar` has the same converters, seven microphones and two loopback channels (TECHO5's `device_dot.go`), and has its own platform with its own factory files: see [Radar](../radar/README.md).
