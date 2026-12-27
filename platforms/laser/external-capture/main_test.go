@@ -7,6 +7,7 @@ import (
 	"crypto/sha256"
 	"encoding/binary"
 	"encoding/hex"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -19,6 +20,8 @@ import (
 	"syscall"
 	"testing"
 	"time"
+
+	"github.com/dmit2k/frankenasp-v3/platforms"
 )
 
 func le32(b []byte) uint32 { return binary.LittleEndian.Uint32(b) }
@@ -343,5 +346,27 @@ func TestHwParams(t *testing.T) {
 	}
 	if le32(p[4:]) != 1<<3 || le32(p[36:]) != 1<<10 || le32(p[68:]) != 1 {
 		t.Error("access, format or subformat")
+	}
+}
+
+// The installer delivers the files by the release contract, and this program checks them again.
+func TestSumsAreTheContracts(t *testing.T) {
+	b, err := os.ReadFile("../release-contract.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var c platforms.ReleaseContract
+	if err := json.Unmarshal(b, &c); err != nil {
+		t.Fatal(err)
+	}
+	got := map[string]string{}
+	for _, f := range c.Runtime.CaptureFiles {
+		if filepath.Dir(f.InstallTo) != filepath.Base(assets) {
+			t.Errorf("%s goes to %s", f.Path, f.InstallTo)
+		}
+		got[filepath.Base(f.InstallTo)] = f.SHA256
+	}
+	if !reflect.DeepEqual(got, sums) {
+		t.Errorf("the contract has %v", got)
 	}
 }

@@ -16,35 +16,45 @@ From Fire OS **6.5.7.5** (NS6575/8349), the build TECHO5's installer takes the D
 | `voice_dsp_card.ko` | `/system/vendor/lib/modules/` | `cbb01d9c8937052781b042151453ba4828fee14ac24e26996b7b8f139730f7b1` |
 | `mixer_paths.xml` | `/system/vendor/etc/` | `288c85ad87bf894d9932b5477c1782ff2df2721ddc6ec537ebb55b4e1e2b7dc1` |
 
-Build 8888 has the same three files. The older builds checked (6.5.4.0 to 6.5.5.8) have another DSP firmware and don't have these modules.
+Build 8888 (Fire OS 6575.1) has the same three files. The release contract pins their hashes, so the installer refuses any other version. The older builds checked (6.5.4.0 to 6.5.5.8) have another DSP firmware and don't have these modules.
 
-`asp-extractor` and `asp-installer` don't handle this platform yet: both expect a launcher and a Bionic child. Until then it's by hand. `tools/install-laser.py --dry-run` in [techo5-dot](https://github.com/HuskerMinion/techo5-dot) leaves the image in `laser-work/img/system.img`:
+## Install
 
-```sh
-for f in lib/modules/acs_audio_client.ko lib/modules/voice_dsp_card.ko etc/mixer_paths.xml; do
-  debugfs -R "dump /system/vendor/$f $(basename $f)" laser-work/img/system.img
-done
+As on the other platforms: [from a Linux PC](../../docs/ASP-EXTRACTOR.md#minimal-workflow-prepare-and-deliver-a-local-ota) or [on the Echo itself](../../docs/ASP-INSTALL.md#first-installation-from-an-ota-without-asp-extractor), with either full OTA:
+
+| Build | OTA |
+| --- | --- |
+| 8349 | `update-kindle-laser_mt8512-NS6575_user_8349_0013323246980.bin` |
+| 8888 | `update-kindle-laser_mt8512-NS65751_user_8888_0013759592580.bin` |
+
+What is different here:
+
+- **After the install, set Microphone ASP selected to External, then restart the Echo.** The DSP gets the microphones only at a start. Before the restart External fails after a few seconds and TECHO5 goes back to its own processing; after it, **Microphone ASP active** says External.
+- Before `update`, `rollback` or `uninstall`, select Built-in and wait a few seconds. The installer refuses while TECHO5 still uses the provider, because TECHO5 runs it once more to get the microphones back.
+- If `external-asp/` was put there by hand, the installer doesn't touch it. Select Built-in, move the directory away and use `install`.
+
+This is what it installs:
+
+```text
+/data/techo5-linux/external-asp/
+├── bin/external-capture
+├── etc/              # the installer's receipt and profile
+└── laser/            # the three files
 ```
 
-## Build and test
+## Build, test and package
 
-Go is all it needs:
+Go is all it needs. From the repository root, with `asp-release` and `asp-installer-armv7` built as in [RELEASING.md](../../docs/RELEASING.md):
 
 ```sh
 go test ./platforms/laser/...
 OUT_DIR=/path/outside/the/checkout ./platforms/laser/build.sh
+
+./asp-release --platform laser --version VERSION \
+  --contract platforms/laser/release-contract.json \
+  --installer ./asp-installer-armv7 --license LICENSE \
+  --capture /path/outside/the/checkout/external-capture --out-dir ./RELEASE-OUTPUT
 ```
-
-## Install
-
-On the Echo, everything owned by root and the directories `0700`:
-
-```text
-/data/techo5-linux/external-asp/bin/external-capture    0700
-/data/techo5-linux/external-asp/laser/                  the three files, 0600
-```
-
-Set **Microphone ASP selected** to External, then restart the Echo. Before the restart External fails after a few seconds and TECHO5 goes back to its own processing; after it, **Microphone ASP active** says External.
 
 ## How it works
 
