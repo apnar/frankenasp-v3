@@ -5,7 +5,8 @@ ROOT=$(cd "$(dirname "$0")" && pwd)
 BIONIC_CC=${BIONIC_CC:-arm-linux-gnueabihf-gcc}
 BIONIC_LD=${BIONIC_LD:-arm-linux-gnueabihf-ld}
 OUT_DIR=$(realpath -m "$OUT_DIR")
-case "$OUT_DIR/" in "$ROOT/"*) echo "build outside tracked Git tree" >&2; exit 2;; esac
+REPO=$(cd "$ROOT/../.." && pwd)
+case "$OUT_DIR/" in "$REPO/"*) echo "build outside tracked Git tree" >&2; exit 2;; esac
 mkdir -p "$OUT_DIR/objects"
 flags=(-std=c11 -O2 -Wall -Wextra -Werror -Wpedantic -fno-builtin -fno-stack-protector
  -fno-strict-aliasing -fPIC -ffreestanding -march=armv7-a -marm -mfpu=neon -mfloat-abi=softfp

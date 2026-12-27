@@ -4,6 +4,7 @@ typedef __builtin_va_list va_list;
 extern int vsnprintf(char*,unsigned long,const char*,va_list);
 extern long write(int,const void*,unsigned long);
 extern unsigned long strlen(const char*);
+extern void abort(void) __attribute__((noreturn));
 
 static void emit(int prio,const char *tag,const char *msg) {
  static const char levels[]="??VDIWEF";
@@ -28,5 +29,6 @@ int __android_log_buf_print(int buf,int prio,const char *tag,const char *fmt,...
 }
 void __android_log_assert(const char *cond,const char *tag,const char *fmt,...) {
  char b[1024];va_list ap;va_start(ap,fmt);vsnprintf(b,sizeof b,fmt?fmt:"",ap);va_end(ap);emit(7,tag,b);(void)cond;
+ abort();
 }
 int __android_log_is_loggable(int prio,const char *tag,int def) {(void)prio;(void)tag;(void)def;return 1;}

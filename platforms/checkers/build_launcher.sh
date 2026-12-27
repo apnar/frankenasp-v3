@@ -4,7 +4,8 @@ ROOT=$(cd "$(dirname "$0")" && pwd)
 : "${OUT_DIR:?outside repo}"
 ARM32_CC=${ARM32_CC:-arm-linux-gnueabihf-gcc}
 OUT_DIR=$(realpath -m "$OUT_DIR")
-case "$OUT_DIR/" in "$ROOT/"*) echo "OUT_DIR inside repository forbidden" >&2; exit 2;; esac
+REPO=$(cd "$ROOT/../.." && pwd)
+case "$OUT_DIR/" in "$REPO/"*) echo "OUT_DIR inside repository forbidden" >&2; exit 2;; esac
 mkdir -p "$OUT_DIR"
 flags=(-std=c11 -Os -Wall -Wextra -Werror -Wpedantic -fno-strict-aliasing
  -march=armv7-a -marm -mfpu=vfpv3-d16 -mfloat-abi=hard -static -no-pie
